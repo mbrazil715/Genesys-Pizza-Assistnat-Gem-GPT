@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizza Order Script</title>
+    <!-- Tailwind CSS for clean, responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom scrollbar for better integration in iframes */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans p-4 min-h-screen flex flex-col items-center">
+
+    <!-- Main Container -->
+    <div class="w-full max-w-lg bg-white shadow-lg rounded-xl overflow-hidden border border-slate-200 fade-in">
+        
+        <!-- Header -->
+        <div class="bg-orange-600 p-4 text-white flex justify-between items-center">
+            <div>
+                <h1 class="font-bold text-xl">Incoming Order</h1>
+                <p class="text-orange-100 text-sm" id="timestamp">Loading...</p>
+            </div>
+            <!-- Dynamic Icon based on order type -->
+            <div id="order-icon" class="bg-white/20 p-2 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+            </div>
+        </div>
+
+        <!-- Order Type Badge -->
+        <div class="px-6 py-3 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Order Type</span>
+            <span id="order-type-badge" class="px-3 py-1 rounded-full text-sm font-bold bg-gray-200 text-gray-700">
+                Detecting...
+            </span>
+        </div>
+
+        <div class="p-6 space-y-6">
+            
+            <!-- Customer Section -->
+            <div class="relative">
+                <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wide mb-3 border-b pb-1">Customer Details</h2>
+                
+                <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <label class="block text-xs text-slate-500 mb-1">Customer Name</label>
+                        <div id="customer-name" class="text-lg font-semibold text-slate-800">--</div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs text-slate-500 mb-1">Delivery Address</label>
+                        <div class="flex items-start gap-2">
+                            <div id="customer-address" class="text-md text-slate-700 bg-slate-100 p-2 rounded w-full border border-slate-200">--</div>
+                            <button onclick="copyAddress()" class="p-2 text-slate-400 hover:text-orange-600 transition-colors" title="Copy Address">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pizza Details Section -->
+            <div>
+                <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wide mb-3 border-b pb-1">Pizza Specs</h2>
+                
+                <div class="grid grid-cols-3 gap-2 mb-4">
+                    <div class="bg-orange-50 p-3 rounded-lg text-center border border-orange-100">
+                        <span class="block text-xs text-orange-600 font-bold mb-1">SIZE</span>
+                        <span id="pizza-size" class="text-lg font-bold text-slate-800">--</span>
+                    </div>
+                    <div class="bg-orange-50 p-3 rounded-lg text-center border border-orange-100">
+                        <span class="block text-xs text-orange-600 font-bold mb-1">QUANTITY</span>
+                        <span id="pizza-qty" class="text-lg font-bold text-slate-800">--</span>
+                    </div>
+                    <div class="bg-orange-50 p-3 rounded-lg text-center border border-orange-100">
+                        <span class="block text-xs text-orange-600 font-bold mb-1">CRUST</span>
+                        <span id="pizza-crust" class="text-lg font-bold text-slate-800">--</span>
+                    </div>
+                </div>
+
+                <!-- Toppings Area -->
+                <div>
+                    <label class="block text-xs text-slate-500 mb-2">Toppings / Modifications</label>
+                    <div id="toppings-container" class="flex flex-wrap gap-2">
+                        <!-- Toppings will be injected here via JS -->
+                        <span class="text-sm text-slate-400 italic">No toppings data...</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        
+        <!-- Footer -->
+        <div class="bg-slate-50 p-3 text-center border-t border-slate-200">
+            <p class="text-xs text-slate-400">Genesys Cloud Script • <span id="ver">v1.0</span></p>
+        </div>
+    </div>
+
+    <!-- Hidden Toast Notification -->
+    <div id="toast" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white px-4 py-2 rounded-full shadow-lg text-sm opacity-0 transition-opacity duration-300 pointer-events-none">
+        Address Copied!
+    </div>
+
+    <script>
+        /**
+         * Main Logic: Runs when page loads
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Parse Query Parameters
+            const params = new URLSearchParams(window.location.search);
+
+            // Helper to safely get param or return default
+            const getParam = (key, fallback = 'N/A') => {
+                const val = params.get(key);
+                return (val && val.trim() !== '') ? val.trim() : fallback;
+            };
+
+            // 2. Extract Data
+            const fname = getParam('FNAME', '');
+            const lname = getParam('LNAME', '');
+            const fullName = (fname || lname) ? `${fname} ${lname}`.trim() : 'Guest Customer';
+            
+            const address = getParam('ADDRESS', 'No address provided');
+            const size = getParam('SIZE', 'Standard');
+            const qty = getParam('QUANTITY', '1');
+            const crust = getParam('CRUST', 'Regular');
+            const toppingsRaw = getParam('TOPPINGS', ''); // Don't default this yet, we need to check emptiness
+
+            // 3. Populate Basic Fields
+            document.getElementById('customer-name').textContent = fullName;
+            document.getElementById('customer-address').textContent = address;
+            document.getElementById('pizza-size').textContent = size;
+            document.getElementById('pizza-qty').textContent = qty;
+            document.getElementById('pizza-crust').textContent = crust;
+            document.getElementById('timestamp').textContent = new Date().toLocaleTimeString();
+
+            // 4. Logic: Determine "Signature" vs "Custom Build"
+            const toppingsContainer = document.getElementById('toppings-container');
+            const orderTypeBadge = document.getElementById('order-type-badge');
+            
+            // Clean up the toppings string (remove brackets if Architect sends lists as [A, B])
+            const cleanToppingsRaw = toppingsRaw.replace(/[\[\]]/g, '');
+
+            if (!cleanToppingsRaw || cleanToppingsRaw === 'N/A') {
+                // Scenario: No toppings provided
+                orderTypeBadge.textContent = "Signature / Cheese";
+                orderTypeBadge.className = "px-3 py-1 rounded-full text-sm font-bold bg-blue-100 text-blue-700";
+                
+                toppingsContainer.innerHTML = `<span class="text-sm text-slate-500 italic bg-slate-100 px-3 py-1 rounded-full border border-slate-200">Standard Cheese (No extra toppings)</span>`;
+            } else {
+                // Scenario: Toppings exist
+                orderTypeBadge.textContent = "Custom Build";
+                orderTypeBadge.className = "px-3 py-1 rounded-full text-sm font-bold bg-green-100 text-green-700";
+                
+                // Split by comma, trim whitespace, and generate HTML pills
+                const toppingsList = cleanToppingsRaw.split(',').map(t => t.trim()).filter(t => t !== '');
+                
+                if (toppingsList.length > 0) {
+                    toppingsContainer.innerHTML = toppingsList.map(topping => 
+                        `<span class="inline-block bg-orange-100 text-orange-800 text-sm px-3 py-1 rounded-full border border-orange-200 font-medium shadow-sm">
+                            ${topping}
+                        </span>`
+                    ).join('');
+                } else {
+                    // Fallback if split results in empty
+                    toppingsContainer.innerHTML = `<span class="text-sm text-slate-500 italic">No toppings detected</span>`;
+                }
+            }
+        });
+
+        /**
+         * Utility: Copy Address to Clipboard
+         * Useful for agents who need to paste into other systems.
+         */
+        function copyAddress() {
+            const addressText = document.getElementById('customer-address').innerText;
+            if(addressText === 'No address provided') return;
+
+            navigator.clipboard.writeText(addressText).then(() => {
+                const toast = document.getElementById('toast');
+                toast.classList.remove('opacity-0');
+                setTimeout(() => {
+                    toast.classList.add('opacity-0');
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
